@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Nest</title>
+    <style>
+        /* BASE STYLES */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: #f5f6f8; color: #333; overflow-x: hidden; }
+        
+        /* COLORS & VARIABLES */
+        :root {
+            --dark-blue: #092631;
+            --light-blue: #4cbbf1;
+            --grey-text: #666;
+            --input-border: #000;
+        }
+
+        /* ----- HEADERS ----- */
+        /* Public Header (Landing Page) */
+        #header-public {
+            background-color: white;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        .logo-group { display: flex; align-items: center; gap: 15px; font-weight: bold; font-size: 24px; color: var(--dark-blue); }
+        .logo-group span { font-weight: 300; letter-spacing: 5px; font-size: 18px; margin-left: 20px; }
+        .public-nav a { text-decoration: none; color: #000; font-weight: 800; font-size: 12px; margin-left: 25px; cursor: pointer; letter-spacing: 1px; }
+
+        /* Private Header (Dashboard Pages) */
+        #header-private {
+            background-color: var(--dark-blue);
+            padding: 20px;
+            display: none;
+            justify-content: center;
+            gap: 60px;
+            border-radius: 0 0 10px 10px;
+        }
+        #header-private a {
+            color: var(--light-blue);
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        #header-private a:hover { color: white; }
+
+        /* HEADER BANNER TITLES */
+        .page-header-banner {
+            background-color: var(--dark-blue);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px 10px 10px 10px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .page-header-banner h1 {
+            color: var(--light-blue);
+            letter-spacing: 3px;
+            font-size: 32px;
+            text-transform: uppercase;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(76, 187, 241, 0.4);
+        }
+
+        /* ----- PAGE CONTAINERS ----- */
+        .page-container { display: none; padding: 20px 50px; max-width: 1200px; margin: auto; animation: fadeIn 0.3s; }
+        .page-container.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ----- SIGN UP PAGE ----- */
+        .signup-banner { background-color: var(--dark-blue); color: var(--light-blue); padding: 30px; text-align: center; font-size: 36px; font-weight: 800; letter-spacing: 8px; margin-top: -1px; }
+        .signup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 50px; background: white; margin-top: 10px; }
+        .signup-left h2 { font-size: 24px; margin-bottom: 10px; }
+        .signup-left .author-info { font-size: 12px; font-weight: 700; color: #ff6b00; text-transform: uppercase; }
+        .signup-left .author-info span { color: var(--light-blue); }
+        .signup-right { border-left: 2px solid #ccc; padding-left: 50px; text-align: center; }
+        .signup-right h2 { font-size: 28px; font-weight: 400; margin-bottom: 30px; }
+        .form-group { text-align: left; margin-bottom: 25px; }
+        .form-group label { display: block; font-size: 12px; margin-bottom: 5px; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid var(--input-border); border-radius: 10px; font-size: 16px; font-weight: bold; }
+        .btn-login { background-color: #111; color: var(--light-blue); border: none; padding: 12px; width: 80%; border-radius: 20px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 20px; }
+
+        /* ----- HOME DASHBOARD ----- */
+        .home-content { text-align: center; max-width: 700px; margin: 40px auto; }
+        .home-title { color: var(--light-blue); font-size: 40px; letter-spacing: 8px; font-weight: 800; margin-bottom: 40px; text-shadow: 0 0 10px rgba(76, 187, 241, 0.3); }
+        .home-logo-placeholder { margin-bottom: 30px; opacity: 0.5; font-size: 60px; font-weight: bold; }
+        .home-text { color: #999; font-weight: 600; line-height: 1.8; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
+
+        /* ----- ACCOUNT PAGE ----- */
+        .account-wrapper { display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+        .profile-icon { width: 100px; height: 100px; background: var(--light-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .profile-icon svg { width: 60px; fill: white; }
+        .account-name-header { font-weight: 800; font-size: 18px; margin-bottom: 40px; }
+        .account-form-row { display: flex; align-items: center; margin-bottom: 25px; width: 500px; }
+        .account-label { width: 180px; display: flex; align-items: center; gap: 15px; font-weight: bold; font-size: 16px; }
+        .account-label span.icon { width: 30px; height: 30px; background: #e0e0e0; border-radius: 50%; display: inline-block; }
+        .account-input { flex: 1; padding: 12px; border: 4px solid var(--input-border); border-radius: 5px; font-weight: bold; font-size: 16px; text-align: center; }
+
+        /* ----- LIST PAGE ----- */
+        .list-header-row { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; padding: 0 10%; }
+        .list-header-row input { flex: 1; padding: 15px; border-radius: 30px; border: 1px solid #000; font-size: 16px; margin-right: 20px; }
+        .btn-add { background: var(--dark-blue); color: white; border: none; padding: 15px 25px; border-radius: 30px; font-weight: bold; cursor: pointer; font-size: 12px; }
+        .list-item { display: flex; align-items: center; justify-content: space-between; border: 2px solid #000; border-radius: 15px; padding: 15px 20px; margin-bottom: 15px; margin-left: 10%; margin-right: 10%; background: white; }
+        .list-item-left { display: flex; align-items: center; gap: 15px; font-weight: bold; font-size: 18px; }
+        .list-item-left input[type="checkbox"] { width: 24px; height: 24px; accent-color: #4caf50; }
+        .list-item-right { display: flex; align-items: center; gap: 15px; }
+        .badge { padding: 5px 15px; border-radius: 20px; color: white; font-weight: bold; font-size: 14px; border: 1px solid #000; }
+        .badge.high { background: #ff4d4d; } .badge.low { background: #76ff03; color: black; } .badge.medium { background: #ffeb3b; color: black; }
+        .icon-btn { cursor: pointer; opacity: 0.6; } .icon-btn:hover { opacity: 1; }
+
+        /* ----- LEARN PAGE ----- */
+        .learn-layout { display: flex; margin-top: 20px; }
+        .learn-sidebar { width: 50px; display: flex; align-items: center; justify-content: center; }
+        .vertical-text { transform: rotate(-90deg); white-space: nowrap; font-weight: 800; font-size: 18px; letter-spacing: 2px; }
+        .learn-main { flex: 1; padding-left: 20px; }
+        .learn-filters { display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; }
+        .filter-pill { padding: 12px 30px; border-radius: 30px; font-weight: bold; font-size: 14px; background: #b0b0b0; color: white; text-transform: uppercase; cursor: pointer; }
+        .filter-pill.active { background: var(--dark-blue); }
+        .course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .course-card { background: white; border-radius: 15px; padding: 20px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .course-img { height: 120px; background: #eef2f5; border-radius: 10px; margin-bottom: 15px; display: flex; justify-content: center; align-items: center; color: #ccc; font-size: 40px; }
+        .course-card h3 { font-size: 14px; margin-bottom: 5px; }
+        .course-card p { font-size: 11px; color: #888; margin-bottom: 10px; }
+        .course-footer { display: flex; justify-content: space-between; align-items: center; }
+        .course-footer span { font-size: 12px; }
+        .btn-enroll { background: #007bff; color: white; border: none; padding: 5px 15px; border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 10px; }
+
+        /* ----- CONTACT US & ABOUT US ----- */
+        .contact-grid { display: flex; justify-content: center; gap: 50px; margin-top: 50px; }
+        .contact-pill { background: #a6a6a6; color: white; padding: 15px 30px; border-radius: 40px; display: flex; align-items: center; gap: 15px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .contact-pill.blue-icon { color: white; }
+        .contact-pill .icon { background: #0066ff; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; }
+        
+        .about-text { max-width: 800px; margin: 30px auto; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.8; color: #111; }
+    </style>
+</head>
+<body>
+
+    <header id="header-public">
+        <div class="logo-group">
+            💬 Study Nest <span>L E A R N !</span>
+        </div>
+        <div class="public-nav">
+            <a onclick="navigate('signup')">GET STARTED</a>
+            <a onclick="navigate('list')">LIST</a>
+            <a onclick="navigate('learn')">LEARN</a>
+            <a onclick="navigate('contact')">CONTACT US</a>
+            <a onclick="navigate('about')">ABOUT US</a>
+        </div>
+    </header>
+
+    <header id="header-private">
+        <div style="position: absolute; left: 30px; color: white; font-weight: bold; display: flex; align-items: center; gap: 10px; cursor:pointer;" onclick="navigate('home')">
+            💬 Study Nest
+        </div>
+        <a onclick="navigate('home')">HOME</a>
+        <a onclick="navigate('list')">LIST</a>
+        <a onclick="navigate('learn')">LEARN</a>
+        <a onclick="navigate('home')">MESSAGES</a>
+        <a onclick="navigate('account')">ACCOUNT</a>
+    </header>
+
+
+    <div id="signup" class="page-container active" style="padding: 0; max-width: 100%;">
+        <div class="signup-banner">STUDY WITH US!</div>
+        <div class="signup-grid">
+            <div class="signup-left">
+                <h2>Brilliant study website for student</h2>
+                <div class="author-info">WRITTEN BY <span>RIENARD OLIS</span> ON JAN 27 2025</div>
+            </div>
+            <div class="signup-right">
+                <h2>Sign up</h2>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" value="Rienard Olis" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" value="************" readonly>
+                </div>
+                <button class="btn-login" onclick="navigate('home')">🔒 Log in</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="home" class="page-container">
+        <div class="home-title">STUDY WITH US!</div>
+        <div class="home-content">
+            <div class="home-logo-placeholder">💬 Study<br>Nest</div>
+            <p class="home-text">
+                StudyNest is a calm, supportive space designed to help you concentrate, stay organized, and reach your goals. Whether you're preparing for exams, working on assignments, or building new skills, StudyNest creates an environment that turns effort into achievement.
+            </p>
+        </div>
+    </div>
+
+
+    <div id="account" class="page-container">
+        <div class="page-header-banner"><h1>Account</h1></div>
+        <div class="account-wrapper">
+            <div class="profile-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <div class="account-name-header">RIENARD OLIS</div>
+
+            <div class="account-form-row">
+                <div class="account-label"><span class="icon">👤</span> Full Name</div>
+                <input type="text" class="account-input" value="***********" readonly>
+            </div>
+            <div class="account-form-row">
+                <div class="account-label"><span class="icon">✉️</span> Email Address</div>
+                <input type="text" class="account-input" readonly>
+            </div>
+            <div class="account-form-row">
+                <div class="account-label"><span class="icon">📘</span> Course/Program</div>
+                <input type="text" class="account-input" readonly>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="list" class="page-container">
+        <div class="page-header-banner"><h1>LIST</h1></div>
+        
+        <div class="list-header-row">
+            <span style="background:#ccc; padding: 5px 15px; border-radius:5px; font-weight:bold; color:white; position:absolute; left:10%; top: -15px;">LIST</span>
+            <input type="text" placeholder="Add new reviewer...">
+            <button class="btn-add">Add Reviewer</button>
+        </div>
+
+        <div class="list-item">
+            <div class="list-item-left"><input type="checkbox" checked> Math Reviewer.tng</div>
+            <div class="list-item-right">
+                <span class="badge high">High</span>
+                <span class="icon-btn">✏️</span> <span class="icon-btn">🗑️</span>
+            </div>
+        </div>
+        <div class="list-item">
+            <div class="list-item-left"><input type="checkbox"> English Reviewer.tng</div>
+            <div class="list-item-right">
+                <span class="badge low">Low</span>
+                <span class="icon-btn">✏️</span> <span class="icon-btn">🗑️</span>
+            </div>
+        </div>
+        <div class="list-item">
+            <div class="list-item-left"><input type="checkbox"> Science Reviewer.tng</div>
+            <div class="list-item-right">
+                <span class="badge medium">Medium</span>
+                <span class="icon-btn">✏️</span> <span class="icon-btn">🗑️</span>
+            </div>
+        </div>
+        <div class="list-item">
+            <div class="list-item-left"><input type="checkbox" checked> P.E Reviewer.tng</div>
+            <div class="list-item-right">
+                <span class="badge high">High</span>
+                <span class="icon-btn">✏️</span> <span class="icon-btn">🗑️</span>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="learn" class="page-container">
+        <div class="page-header-banner"><h1>LEARN</h1></div>
+        
+        <div class="learn-filters">
+            <div class="filter-pill active">CATEGORY</div>
+            <div class="filter-pill">LEVEL</div>
+            <div class="filter-pill">DURATION</div>
+            <div class="filter-pill">FREE/PREMIUM</div>
+        </div>
+
+        <div class="learn-layout">
+            <div class="learn-sidebar">
+                <div class="vertical-text">EXPLORE COURSES HERE</div>
+            </div>
+            <div class="learn-main">
+                <div class="course-grid">
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction to UI Design</h3>
+                        <p>4h 30m</p>
+                        <div class="course-footer">
+                            <span>★★★★★ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction UDesign</h3>
+                        <p>4h 30m</p>
+                        <div class="course-footer">
+                            <span>★★★★★ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction to UI Design</h3>
+                        <p>4h 30m</p>
+                        <div class="course-footer">
+                            <span>★★★★★ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction to UI Design</h3>
+                        <p>3h ***</p>
+                        <div class="course-footer">
+                            <span>★★★★☆ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction to UI Design</h3>
+                        <p>4h 30m</p>
+                        <div class="course-footer">
+                            <span>★★★★★ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                    <div class="course-card">
+                        <div class="course-img">C</div>
+                        <h3>Introduction to UI Design</h3>
+                        <p>3h 3**</p>
+                        <div class="course-footer">
+                            <span>★★★★★ 4h 30m</span>
+                            <button class="btn-enroll" onclick="alert('Enrolled!')">Enroll</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="contact" class="page-container">
+        <div class="page-header-banner"><h1>CONTACT US</h1></div>
+        
+        <div class="contact-grid">
+            <div class="contact-pill">
+                <div class="icon">f</div>
+                HCCS!StudyNest
+            </div>
+            <div class="contact-pill">
+                <div class="icon" style="border-radius:5px; background:none; border: 2px solid blue; color:blue; display:flex; align-items:center;">✉️</div>
+                G4TEAMSTUDYNEST<br>.gmail.comudyNest
+            </div>
+        </div>
+    </div>
+
+
+    <div id="about" class="page-container">
+        <div class="page-header-banner"><h1>ABOUT US</h1></div>
+        
+        <p class="about-text">
+            Study Nest is an educational website created to help students and teachers access learning materials in a simple and organized way. Our platform serves as a digital space where academic resources, announcements, and study tools can be found easily. This website was developed by ICT students as part of our academic project. We created Study Nest to provide a convenient and user-friendly learning environment that supports both face-to-face and online learning. Our goal is to make studying more accessible, organized, and efficient for all users. We believe that education should be easy to access anytime and anywhere. Study Nest is designed for students and teachers who want a reliable and structured platform for academic purposes. We aim to continue improving our system to better serve our school community.
+        </p>
+    </div>
+
+
+    <script>
+        function navigate(pageId) {
+            // Itago ang lahat ng page containers
+            document.querySelectorAll('.page-container').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Ipakita ang kinlik na page
+            document.getElementById(pageId).classList.add('active');
+
+            // Kontrolin kung aling Navigation bar ang lalabas
+            const publicHeader = document.getElementById('header-public');
+            const privateHeader = document.getElementById('header-private');
+
+            // Kapag nasa Signup, Contact, o About, public header ang gamit
+            if(pageId === 'signup' || pageId === 'contact' || pageId === 'about') {
+                publicHeader.style.display = 'flex';
+                privateHeader.style.display = 'none';
+            } else {
+                // Pag naka-login na (Home, List, Learn, Account), private/dashboard header ang gamit
+                publicHeader.style.display = 'none';
+                privateHeader.style.display = 'flex';
+            }
+
+            // Umakyat sa pinakataas pag naglipat ng page
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
